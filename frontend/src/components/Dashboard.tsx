@@ -57,7 +57,11 @@ export default function Dashboard() {
     { title: '期望到位', key: 'expectedTime', width: 130, render: (_: any, r: ExpansionRequest) => new Date(r.expectedTime).toLocaleString() },
     { title: '状态', dataIndex: 'status', key: 'status', width: 100, render: (s: ExpansionStatus) => <Tag color={EXPANSION_STATUS_COLORS[s]}>{EXPANSION_STATUS_LABELS[s]}</Tag> },
     { title: '进度', dataIndex: 'progress', key: 'progress', width: 160, render: (v: number, r: ExpansionRequest) => (
-      <Progress percent={v} size="small" status={r.status === 'rejected' || r.status === 'cancelled' ? 'exception' : r.status === 'completed' ? 'success' : 'active'} />
+      <Progress
+        percent={v}
+        size="small"
+        status={r.status === 'rejected' || r.status === 'cancelled' ? 'exception' : r.status === 'completed' ? 'success' : (r.status === 'approved' || r.status === 'in_progress') ? 'active' : 'normal'}
+      />
     )},
     { title: '操作', key: 'actions', width: 200, render: (_: any, r: ExpansionRequest) => (
       <Space size="small">
@@ -201,8 +205,8 @@ export default function Dashboard() {
                             items={[
                               { color: 'green', children: `提交申请 - ${new Date(record.createdAt).toLocaleString()}` },
                               record.approvedAt ? { color: 'blue', children: `审批通过 - ${new Date(record.approvedAt).toLocaleString()}` } : { color: 'gray', children: '等待审批' },
-                              record.completedAt ? { color: 'green', children: `扩容完成 - ${new Date(record.completedAt).toLocaleString()}` } : record.status === 'approved' ? { color: 'blue', children: `扩容进行中 (${record.progress}%)` } : null,
-                            ].filter(Boolean)}
+                              record.completedAt ? { color: 'green', children: `扩容完成 - ${new Date(record.completedAt).toLocaleString()}` } : record.status === 'approved' ? { color: 'blue', children: `扩容进行中 (${record.progress}%)` } : undefined,
+                            ].filter((x): x is { color: string; children: string } => !!x)}
                           />
                         </Col>
                       </Row>
@@ -264,7 +268,7 @@ export default function Dashboard() {
               <h4 style={{ marginTop: 16, marginBottom: 12 }}>扩容进度</h4>
               <Progress
                 percent={store.selectedExpansion.progress}
-                status={store.selectedExpansion.status === 'rejected' || store.selectedExpansion.status === 'cancelled' ? 'exception' : store.selectedExpansion.status === 'completed' ? 'success' : 'active'}
+                status={store.selectedExpansion.status === 'rejected' || store.selectedExpansion.status === 'cancelled' ? 'exception' : store.selectedExpansion.status === 'completed' ? 'success' : (store.selectedExpansion.status === 'approved' || store.selectedExpansion.status === 'in_progress') ? 'active' : 'normal'}
                 strokeColor={{ from: '#1890ff', to: '#52c41a' }}
               />
               <h4 style={{ marginTop: 16, marginBottom: 12 }}>处理时间线</h4>
@@ -274,19 +278,19 @@ export default function Dashboard() {
                   store.selectedExpansion.approvedAt
                     ? { color: 'blue', children: `审批通过 - ${new Date(store.selectedExpansion.approvedAt).toLocaleString()}` }
                     : { color: 'gray', children: '等待审批...' },
-                  store.selectedExpansion.status === 'approved' && store.selectedExpansion.progress < 100
+                  (store.selectedExpansion.status === 'approved' || store.selectedExpansion.status === 'in_progress') && store.selectedExpansion.progress < 100
                     ? { color: 'blue', children: `扩容进行中 - 当前进度 ${store.selectedExpansion.progress}%` }
-                    : null,
+                    : undefined,
                   store.selectedExpansion.completedAt
                     ? { color: 'green', children: `扩容完成 - ${new Date(store.selectedExpansion.completedAt).toLocaleString()}` }
-                    : null,
+                    : undefined,
                   store.selectedExpansion.status === 'rejected'
                     ? { color: 'red', children: `申请被拒绝 - ${store.selectedExpansion.notes}` }
-                    : null,
+                    : undefined,
                   store.selectedExpansion.status === 'cancelled'
                     ? { color: 'orange', children: '申请已取消' }
-                    : null,
-                ].filter(Boolean)}
+                    : undefined,
+                ].filter((x): x is { color: string; children: string } => !!x)}
               />
               {store.selectedExpansion.status === 'pending' && (
                 <Space style={{ marginTop: 16 }}>
