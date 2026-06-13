@@ -5,6 +5,7 @@ defmodule Scheduler.Application do
   def start(_type, _args) do
     children = [
       Scheduler.TaskManager,
+      Scheduler.ExpansionManager,
       {Phoenix.PubSub, name: Scheduler.PubSub},
       SchedulerWeb.Endpoint
     ]

@@ -34,3 +34,20 @@ export interface MetricsSnapshot {
   avgLatency: number
   nodeCount: number
 }
+
+export type ExpansionStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'completed' | 'in_progress'
+
+export interface ExpansionRequest {
+  id: string
+  applicant: string
+  reason: string
+  nodeCount: number
+  expectedTime: number
+  status: ExpansionStatus
+  progress: number
+  createdAt: number
+  approvedAt?: number
+  completedAt?: number
+  notes: string
+  currentNodes: number
+}
